@@ -154,3 +154,17 @@ Useful next steps: GitHub webhook integration with signed requests, a dedicated 
 ## Public portfolio demo
 
 The root Dockerfile serves a static, isolated interactive browser simulation on port 80 (suitable for Railway). Visitors can create sample projects, simulate healthy and failed releases, view illustrative logs and roll back. No repositories are fetched or executed; no container worker, credentials or database are exposed. Refreshing the page resets the demo. The original local FastAPI/Docker runtime is unchanged and follows the quick start above. Run the demo model test with `node public_demo/test-engine.js`.
+
+## v0.2: Real Railway deployments (bring your own project)
+
+Open the live console at https://minicloud-demo-production.up.railway.app/live/ (the original simulation is still available at the root URL).
+
+1. Sign in to your own Railway account and create a dedicated empty project with one environment. Link GitHub and grant Railway access to the desired repository.
+2. In project settings, generate a project token scoped to that environment. Do not use an account or workspace token. Enter the project token only in the live console. The console sends it over HTTPS to the gateway, which forwards only fixed GraphQL operations to Railway. It is held in tab memory, not persisted to disk, browser storage or a database. Disconnect and revoke the token in Railway when finished. OAuth is not yet configured.
+3. Connect the project, choose New service, enter a GitHub owner/repo or repository URL and explicitly confirm the use of your own Railway resources. Railway builds the repository's default branch using its build settings. Review deployment history and provider logs; refresh to check progress. Generate a Railway domain for a public HTTP application, and redeploy or roll back eligible historical releases.
+
+MiniCloud does not provision workloads in the platform owner's account, does not use a host Railway credential, never upgrades paid plans, and never executes visitor repository code itself. Railway bills each visitor's own account according to its plan and usage. Free credits and free plans have limits; disconnecting does not stop existing services. Manage/stop them in Railway. The MiniCloud gateway itself runs on the owner's existing free/trial hosting allowance and may become unavailable when that allowance runs out.
+
+The root Dockerfile runs the unprivileged FastAPI public gateway on port 8080 and serves the original simulation plus the real console. The existing local Docker worker remains separate. To test the gateway locally, install `live_console/requirements.txt` and run `python -m unittest live_console.test_gateway`; the tests use a mocked provider, not live credentials or paid resources. The gateway derives the project/environment from each token, checks service/deployment membership, restricts writes to explicit actions, uses bounded inputs/responses and rate limits, and never retries mutations automatically. Full live end-to-end deployment requires a visitor's own authorized project token; provider permissions and repository access may still reject an operation.
+
+API reference: https://docs.railway.com/integrations/api and https://docs.railway.com/integrations/api/api-cookbook
