@@ -24,7 +24,7 @@ async function run(fn,button){
   try{clearNotice();await fn();}catch(e){if(gen===generation)notice(e.message,true);}finally{busy=false;if(button)button.disabled=false;}
 }
 function disconnect(){
-  generation++;token='';workspace=null;service=null;detail=null;selected=null;
+  generation++;token='';MiniTopology.clear();workspace=null;service=null;detail=null;selected=null;
   $('project-token').value='';$('services').replaceChildren();$('releases').replaceChildren();MiniUX.resetLogs();MiniUX.setLogs('');$('service-search').value='';$('project-title').textContent='';$('project-meta').textContent='';$('service-title').textContent='';$('service-meta').textContent='';$('domain-title').textContent='';$('domain-meta').textContent='';$('open-domain').removeAttribute('href');$('railway-project').removeAttribute('href');
   for(const id of ['create-dialog','domain-dialog'])if($(id).open)$(id).close();
   show('disconnect',false);$('breadcrumb').textContent='Connect project';$('connection').replaceChildren(el('span','dot'),' Not connected');view('connect-view');clearNotice();
@@ -36,7 +36,7 @@ function renderWorkspace(){
   const root=$('services');root.replaceChildren();const q=$('service-search').value.trim().toLowerCase();const filtered=workspace.services.filter(s=>s.name.toLowerCase().includes(q));if(workspace.services.length&&!filtered.length)root.append(el('div','empty','No matching services.'));
   if(!workspace.services.length){const empty=el('div','empty');empty.append(el('h3','','No services yet'),el('p','','Deploy a GitHub repository.'));const b=el('button','button primary','＋ Deploy GitHub repository');b.onclick=()=>openCreate();empty.append(b);root.append(empty);}
   for(const s of filtered){const card=el('article','project service-card'),top=el('div','project-top'),label=el('div');label.append(el('h3','',s.name),el('small','','Service'));top.append(el('div','project-icon','▱'),label);const foot=el('div','project-footer');foot.append(el('small','',''));const b=el('button','button secondary','Manage →');b.onclick=()=>run(()=>openService(s),b);foot.append(b);card.append(top,foot);root.append(card);}
-  view('workspace-view');
+  view('workspace-view');MiniTopology.setNodes(workspace.services.map(s=>({id:s.id,name:s.name,state:'unknown',label:'Service · inspect for status'})),id=>{const s=workspace?.services.find(s=>s.id===id);if(s)run(()=>openService(s));});
 }
 async function loadWorkspace(){workspace=await api('connect');service=null;detail=null;selected=null;renderWorkspace();}
 function openCreate(){$('create-form').reset();$('create-dialog').showModal();}
