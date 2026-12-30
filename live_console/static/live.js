@@ -25,7 +25,7 @@ async function run(fn,button){
 }
 function disconnect(){
   generation++;token='';workspace=null;service=null;detail=null;selected=null;
-  $('project-token').value='';$('services').replaceChildren();$('releases').replaceChildren();$('logs').textContent='';$('project-title').textContent='';$('project-meta').textContent='';$('service-title').textContent='';$('service-meta').textContent='';$('domain-title').textContent='';$('domain-meta').textContent='';$('open-domain').removeAttribute('href');$('railway-project').removeAttribute('href');
+  $('project-token').value='';$('services').replaceChildren();$('releases').replaceChildren();MiniUX.resetLogs();MiniUX.setLogs('');$('service-search').value='';$('project-title').textContent='';$('project-meta').textContent='';$('service-title').textContent='';$('service-meta').textContent='';$('domain-title').textContent='';$('domain-meta').textContent='';$('open-domain').removeAttribute('href');$('railway-project').removeAttribute('href');
   for(const id of ['create-dialog','domain-dialog'])if($(id).open)$(id).close();
   show('disconnect',false);$('breadcrumb').textContent='Connect project';$('connection').replaceChildren(el('span','dot'),' Not connected');view('connect-view');clearNotice();
 }
@@ -33,9 +33,9 @@ function renderWorkspace(){
   $('breadcrumb').textContent=workspace.project.name;$('project-title').textContent=workspace.project.name;$('project-meta').textContent='Environment: '+workspace.environment.name;
   $('railway-project').href='https://railway.com/project/'+encodeURIComponent(workspace.project.id);
   $('connection').replaceChildren(el('span','dot'),' Connected to Railway');show('disconnect',true);
-  const root=$('services');root.replaceChildren();
+  const root=$('services');root.replaceChildren();const q=$('service-search').value.trim().toLowerCase();const filtered=workspace.services.filter(s=>s.name.toLowerCase().includes(q));if(workspace.services.length&&!filtered.length)root.append(el('div','empty','No matching services.'));
   if(!workspace.services.length){const empty=el('div','empty');empty.append(el('h3','','No services yet'),el('p','','Deploy a GitHub repository.'));const b=el('button','button primary','＋ Deploy GitHub repository');b.onclick=()=>openCreate();empty.append(b);root.append(empty);}
-  for(const s of workspace.services){const card=el('article','project service-card'),top=el('div','project-top'),label=el('div');label.append(el('h3','',s.name),el('small','','Service'));top.append(el('div','project-icon','▱'),label);const foot=el('div','project-footer');foot.append(el('small','',''));const b=el('button','button secondary','Manage →');b.onclick=()=>run(()=>openService(s),b);foot.append(b);card.append(top,foot);root.append(card);}
+  for(const s of filtered){const card=el('article','project service-card'),top=el('div','project-top'),label=el('div');label.append(el('h3','',s.name),el('small','','Service'));top.append(el('div','project-icon','▱'),label);const foot=el('div','project-footer');foot.append(el('small','',''));const b=el('button','button secondary','Manage →');b.onclick=()=>run(()=>openService(s),b);foot.append(b);card.append(top,foot);root.append(card);}
   view('workspace-view');
 }
 async function loadWorkspace(){workspace=await api('connect');service=null;detail=null;selected=null;renderWorkspace();}
@@ -48,14 +48,14 @@ function renderDetail(){
   show('open-domain',!!domain);show('create-domain',!domain);$('redeploy').disabled=!instance.latestDeployment||pending.has(instance.latestDeployment.status);
   const root=$('releases');root.replaceChildren();
   if(!deployments.length)root.append(el('div','release-empty','No deployments yet. Refresh to check.'));
-  if(!deployments.some(d=>d.id===selected))selected=deployments[0]?.id||null;
+  if(!deployments.some(d=>d.id===selected))selected=deployments[0]?.id||null;MiniUX.pipeline($('release-pipeline'),deployments.find(d=>d.id===selected)?.status,'live');
   for(const r of deployments){const row=el('div','release'+(r.id===selected?' selected':''));const b=el('button','release-main');b.append(el('b','',r.id.slice(0,8)+(r.id===instance.latestDeployment?.id?' · Latest':'')),status(r.status),el('small','',date(r.createdAt)));b.onclick=()=>run(async()=>{selected=r.id;renderDetail();await loadLogs();},b);row.append(b);
     if(r.id!==instance.latestDeployment?.id&&['SUCCESS','REMOVED'].includes(r.status)){const rb=el('button','button secondary rollback','Rollback');rb.onclick=()=>{if(confirm('Roll back to this deployment in your Railway project? This can consume your credits.'))run(async()=>{await api('rollback',{service_id:service.id,deployment_id:r.id,confirmed:true});notice('Rollback requested. Refresh for status.');await refreshDetail();},rb);};row.append(rb);}root.append(row);}
   view('service-view');
 }
-async function loadLogs(){if(!selected){$('logs').textContent='No deployment selected.';$('log-title').textContent='Select a deployment';return;}$('log-title').textContent=(mode==='build_logs'?'Build':'Runtime')+' logs · '+selected.slice(0,8);$('logs').textContent='Loading logs…';const result=await api(mode,{service_id:service.id,deployment_id:selected});$('logs').textContent=result.logs.map(l=>[l.timestamp,l.severity,l.message].filter(Boolean).join(' ')).join('\n')||'No logs yet.';}
-async function refreshDetail(){detail=await api('detail',{service_id:service.id});renderDetail();try{await loadLogs();}catch(e){$('logs').textContent=e.message;}}
-async function openService(s){service=s;selected=null;detail=null;$('service-title').textContent=s.name;await refreshDetail();}
+async function loadLogs(){if(!selected){MiniUX.setLogs('No deployment selected.');$('log-title').textContent='Select a deployment';return;}$('log-title').textContent=(mode==='build_logs'?'Build':'Runtime')+' logs · '+selected.slice(0,8);MiniUX.setLogs('Loading logs…');const result=await api(mode,{service_id:service.id,deployment_id:selected});MiniUX.setLogs(result.logs.map(l=>[l.timestamp,l.severity,l.message].filter(Boolean).join(' ')).join('\n')||'No logs yet.');}
+async function refreshDetail(){detail=await api('detail',{service_id:service.id});renderDetail();try{await loadLogs();}catch(e){MiniUX.setLogs(e.message);}}
+async function openService(s){MiniUX.resetLogs();MiniUX.setLogs('Loading logs…');service=s;selected=null;detail=null;$('service-title').textContent=s.name;await refreshDetail();}
 $('connect-form').onsubmit=e=>{e.preventDefault();if(busy)return;token=$('project-token').value.trim();$('project-token').value='';generation++;run(async()=>{try{await loadWorkspace();notice('Project connected.');}catch(e){token='';throw e;}},$('connect-btn'));};
 $('home').onclick=()=>{if(workspace&&!busy)run(loadWorkspace);};
 $('disconnect').onclick=()=>{if(confirm('Disconnect and clear this tab’s token? Your Services will keep running.'))disconnect();};
@@ -68,3 +68,5 @@ $('runtime-logs').onclick=()=>{if(busy)return;mode='logs';$('runtime-logs').clas
 $('create-domain').onclick=()=>{$('domain-form').reset();$('domain-dialog').showModal();};
 $('cancel-domain').onclick=()=>$('domain-dialog').close();
 $('domain-form').onsubmit=e=>{e.preventDefault();run(async()=>{const p=$('port').value;await api('domain',{service_id:service.id,...(p?{port:Number(p)}:{}),confirmed:true});$('domain-dialog').close();await refreshDetail();notice('Railway domain ready.');},$('submit-domain'));};
+
+$('service-search').oninput=()=>{if(workspace&&!$('workspace-view').hidden)renderWorkspace();};

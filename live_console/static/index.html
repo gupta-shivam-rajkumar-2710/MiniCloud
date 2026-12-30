@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>MiniCloud v0.2 | Real deployments</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/live/live.css"><script src="/live/live.js" defer></script></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><title>MiniCloud v0.2 | Real deployments</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/live/live.css"><link rel="stylesheet" href="/ux.css"><script src="/ux.js" defer></script><script src="/live/live.js" defer></script></head>
 <body class="live-console">
 <div class="shell">
   <aside class="sidebar">
@@ -12,7 +12,7 @@
     <div class="side-bottom"><div class="local-label"><span class="dot"></span> LIVE EDITION</div><button class="nav" id="disconnect" hidden>Disconnect project</button></div>
   </aside>
   <main>
-    <header class="topbar"><div class="crumb">Workspace <span>/</span> <b id="breadcrumb">Connect project</b></div><div class="top-right"><span class="connection" id="connection"><span class="dot"></span> Not connected</span><button class="button primary" id="new-service" hidden>＋ New service</button></div></header>
+    <header class="topbar"><div class="crumb">Workspace <span>/</span> <b id="breadcrumb">Connect project</b></div><div class="top-right"><button id="command-open" class="command-trigger" type="button" title="Command menu"><span>Commands</span><kbd>⌘ K</kbd></button><button id="theme-toggle" class="icon-button" type="button" aria-label="Switch theme">☀</button><span class="connection" id="connection"><span class="dot"></span> Not connected</span><button class="button primary" id="new-service" hidden>＋ New service</button></div></header>
     <div id="alert" class="notice" role="status" aria-live="polite" hidden></div>
     <section class="content" id="connect-view">
       <div class="intro"><div><h1>Deploy from GitHub</h1><p>Use your own Railway project and credits.</p></div><div class="version">v0.2</div></div>
@@ -26,17 +26,18 @@
     </section>
     <section class="content" id="workspace-view" hidden>
       <div class="detail-title"><div><h1 id="project-title"></h1><p id="project-meta"></p></div><div class="action-group"><a class="button secondary" id="railway-project" target="_blank" rel="noopener noreferrer">Railway ↗</a><button class="button secondary" id="refresh-project">↻ Refresh</button></div></div>
-      <div class="section-heading"><h2>Services</h2></div><div class="project-grid" id="services"></div>
+      <div class="section-heading"><h2>Services</h2></div><div class="project-toolbar"><label class="search-field">⌕<input type="search" id="service-search" aria-label="Search services" placeholder="Search services"></label></div><div class="project-grid" id="services"></div>
     </section>
     <section class="content" id="service-view" hidden>
       <button class="link-button" id="back">← All services</button>
       <div class="detail-title"><div><h1 id="service-title"></h1><p id="service-meta"></p></div><div class="action-group"><button class="button secondary" id="refresh-service">↻ Refresh</button><button class="button primary" id="redeploy">↗ Redeploy</button></div></div>
       <div class="active-card"><div><div class="eyebrow">PUBLIC URL</div><h2 id="domain-title">No domain yet</h2><p id="domain-meta">No public URL configured.</p></div><div class="action-group"><a id="open-domain" class="button secondary" hidden target="_blank" rel="noopener noreferrer">Open app ↗</a><button id="create-domain" class="button primary">Generate domain</button></div></div>
-      <div class="detail-grid"><div class="panel"><div class="panel-head"><h2>Deployments</h2><small>Latest 15</small></div><div id="releases"></div></div><div class="panel console"><div class="panel-head"><h2>Logs</h2><div class="tabs"><button id="build-logs">Build</button><button class="selected" id="runtime-logs">Runtime</button></div></div><div class="console-caption" id="log-title">Select a deployment</div><pre id="logs">No logs yet.</pre></div></div>
+      <div class="pipeline" id="release-pipeline" data-state="idle"><div class="pipeline-header"><h2>Release pipeline</h2><span class="pipeline-state">NO RELEASE</span></div><div class="pipeline-track"></div></div><div class="detail-grid"><div class="panel"><div class="panel-head"><h2>Deployments</h2><small>Latest 15</small></div><div id="releases"></div></div><div class="panel console"><div class="panel-head"><h2>Logs</h2><div class="tabs"><button id="build-logs">Build</button><button class="selected" id="runtime-logs">Runtime</button></div></div><div class="console-caption" id="log-title">Select a deployment</div><div class="log-tools"><label class="search-field"><input id="log-search" type="search" aria-label="Filter logs" placeholder="Filter logs…"></label><button id="log-copy" class="button secondary" type="button">Copy</button></div><pre id="logs">No logs yet.</pre></div></div>
       <div class="security-note">Refresh for the latest Railway status. Logs may contain secrets; keep them private.</div>
     </section>
   </main>
 </div>
 <dialog id="create-dialog"><form id="create-form"><div class="dialog-top"><h2>Deploy repository</h2><button class="close" type="button" id="cancel-create" aria-label="Close">×</button></div><p>Uses the repository’s default branch.</p><label for="service-name">Service name</label><input id="service-name" placeholder="my-api" required maxlength="64" pattern="[A-Za-z0-9][A-Za-z0-9 _\-]*"><label for="repo">GitHub repository</label><input id="repo" placeholder="https://github.com/owner/repository" required maxlength="250"><div class="warning">Deployment uses your Railway credits and may incur charges.</div><label class="check"><input id="ack" type="checkbox" required> I authorize deployment on my account.</label><button class="button primary full" id="submit-create">Deploy repository</button></form></dialog>
 <dialog id="domain-dialog"><form id="domain-form"><div class="dialog-top"><h2>Generate public URL</h2><button type="button" class="close" id="cancel-domain" aria-label="Close">×</button></div><p>Leave the port blank for auto-detection.</p><label for="port">Target port (optional)</label><input id="port" type="number" min="1" max="65535" placeholder="Auto-detect"><div class="warning">Your app will be public. Do not expose sensitive services.</div><button class="button primary full" id="submit-domain">Generate Railway URL</button></form></dialog>
+<dialog id="command-dialog" class="command-dialog" aria-label="Command menu"><div class="command-head"><input id="command-input" placeholder="Search actions…" aria-label="Search actions"><button id="command-close" type="button" aria-label="Close command menu">Esc</button></div><div id="command-results"></div></dialog>
 </body></html>
