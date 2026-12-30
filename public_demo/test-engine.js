@@ -1,0 +1,21 @@
+const assert=require('node:assert/strict');
+const {createDemoEngine}=require('./engine.js');
+(async()=>{
+  let t=10000; const d=createDemoEngine(()=>t);
+  const a=(await d.api('/projects'))[0], old=a.active_deployment.id;
+  let r=await d.api('/projects/'+a.id+'/deploy','POST',{fail:true});
+  await assert.rejects(d.api('/projects/'+a.id+'/deploy','POST'));
+  t+=3000;
+  assert.equal((await d.api('/deployments/'+r.id)).status,'failed');
+  assert.equal((await d.api('/projects/'+a.id)).active_deployment.id,old);
+  r=await d.api('/projects/'+a.id+'/deploy','POST');
+  t+=3000;
+  assert.equal((await d.api('/deployments/'+r.id)).status,'succeeded');
+  const rb=await d.api('/projects/'+a.id+'/rollback/'+old,'POST');
+  t+=3000;
+  assert.equal((await d.api('/deployments/'+rb.id)).revision,a.active_deployment.revision);
+  assert.equal((await d.api('/projects/'+a.id)).active_deployment.id,rb.id);
+  d.reset();
+  assert.equal((await d.api('/overview')).projects,2);
+  console.log('Demo lifecycle tests passed');
+})().catch(e=>{console.error(e);process.exit(1)});

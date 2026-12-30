@@ -150,3 +150,7 @@ Useful next steps: GitHub webhook integration with signed requests, a dedicated 
 - Nine automated pytest tests passed in the build environment; JavaScript syntax validation passed.
 - The browser smoke test is included, but could not be completed here because the browser's navigation policy blocked localhost access.
 - Docker Engine and a PostgreSQL server were unavailable here. Real image builds, runtime networking and PostgreSQL remain to be verified on your machine.
+
+## Public portfolio demo
+
+The root Dockerfile serves a static, isolated interactive browser simulation on port 80 (suitable for Railway). Visitors can create sample projects, simulate healthy and failed releases, view illustrative logs and roll back. No repositories are fetched or executed; no container worker, credentials or database are exposed. Refreshing the page resets the demo. The original local FastAPI/Docker runtime is unchanged and follows the quick start above. Run the demo model test with `node public_demo/test-engine.js`.
