@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark"><title>MiniCloud | Deployment console</title>
+  <link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="/"><span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13.5a4 4 0 0 1 3.6-4A5 5 0 0 1 17 8.4a4 4 0 0 1 .8 8H6.7A2.7 2.7 0 0 1 4 13.5Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m10 12 2-2 2 2m-2-2v5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span><span>mini<span class="accent">cloud</span><small>DEPLOYMENT PLATFORM</small></span></a>
+      <div class="nav-label">WORKSPACE</div>
+      <button class="nav active" id="nav-overview"><span class="nav-icon">▦</span> Overview</button>
+      <button class="nav" id="nav-projects"><span class="nav-icon">◇</span> Projects</button>
+      <div class="nav-label">RESOURCES</div>
+      <a class="nav" href="/docs" target="_blank" rel="noopener noreferrer"><span class="nav-icon">⌘</span> API reference <span class="out">↗</span></a>
+      <div class="side-bottom"><div class="local-label"><span class="dot"></span> LOCAL WORKSPACE</div><p>Single operator · Docker host</p><button class="nav" id="lock">Lock console</button></div>
+    </aside>
+    <main>
+      <header class="topbar"><div class="crumb">Workspace <span>/</span> <b id="crumb">Overview</b></div><div class="top-right"><span id="connection" class="connection"><span class="dot"></span> Connecting</span><button class="button primary" id="new-project">＋ New project</button></div></header>
+      <div id="notice" class="notice" role="status" hidden></div>
+      <section id="overview-view" class="content">
+        <div class="intro"><div><div class="eyebrow"><span class="dot"></span> DEPLOYMENT CONTROL PLANE</div><h1>Your infrastructure.<br><span class="muted-heading">One workspace.</span></h1><p>Build, deploy and monitor your applications from a single local console.</p></div><div class="version">LOCAL EDITION <b>v0.1</b></div></div>
+        <div class="stats" id="stats"><div class="metric"><span>PROJECTS</span><strong id="stat-projects">—</strong><small>Registered apps</small></div><div class="metric"><span>RUNNING</span><strong class="green" id="stat-running">—</strong><small>Active containers</small></div><div class="metric"><span>IN PROGRESS</span><strong id="stat-progress">—</strong><small>Queued or building</small></div><div class="metric"><span>DEPLOYMENTS</span><strong id="stat-deployments">—</strong><small>All release attempts</small></div></div>
+        <div class="section-heading" id="projects-heading"><div><h2>Projects</h2><p>Your applications and their latest active release.</p></div><button class="button secondary" id="refresh">↻ Refresh</button></div>
+        <div id="projects" class="project-grid"><div class="empty">Connect your console to load projects.</div></div>
+        <div class="workflow"><div><div class="eyebrow">THE RELEASE PIPELINE</div><h3>From source to running container</h3><p>Each candidate passes a health check before becoming the active release.</p></div><div class="steps"><span>01 <b>Clone</b></span><i>→</i><span>02 <b>Build</b></span><i>→</i><span>03 <b>Check</b></span><i>→</i><span>04 <b>Activate</b></span></div></div>
+      </section>
+      <section class="content" id="detail-view" hidden>
+        <button id="back" class="link-button">← All projects</button><div class="detail-title"><div><div class="eyebrow">APPLICATION / <span id="detail-slug"></span></div><h1 id="detail-name"></h1><p id="detail-source"></p></div><button class="button primary" id="deploy">↗ Deploy</button></div>
+        <div class="active-card"><div><div class="eyebrow">ACTIVE RELEASE</div><h2 id="active-title">Not deployed</h2><p id="active-info">Deploy this project to start a container.</p></div><a id="open-app" class="button secondary" target="_blank" rel="noopener noreferrer" hidden>Open app ↗</a></div>
+        <div class="detail-grid"><div class="panel"><div class="panel-head"><h2>Release history</h2><small>Latest 100</small></div><div id="releases"></div></div><div class="panel console"><div class="panel-head"><h2>Release logs</h2><div class="tabs"><button id="build-tab" class="selected">Build</button><button id="runtime-tab">Runtime</button></div></div><div class="console-caption" id="log-title">Select a release</div><pre id="logs">Build output will appear here.</pre></div></div>
+      </section>
+      <footer><span>MiniCloud · Local developer infrastructure</span><span>FastAPI / Docker / SQL</span></footer>
+    </main>
+  </div>
+  <dialog id="auth-dialog"><form id="auth-form"><div class="eyebrow">OPERATOR ACCESS</div><h2>Unlock MiniCloud</h2><p>Run this command in your project terminal to get your private operator token:</p><code>python -m minicloud.cli token</code><label for="token">Operator token</label><input type="password" id="token" required autocomplete="off" placeholder="Paste your token"><div id="auth-error" class="error" role="alert"></div><button class="button primary full">Unlock console</button></form></dialog>
+  <dialog id="project-dialog"><form id="project-form"><div class="dialog-top"><div><div class="eyebrow">CREATE APPLICATION</div><h2>New project</h2></div><button type="button" class="close" id="cancel-project" aria-label="Close">×</button></div><p>Deploy a bundled demo first, or connect a trusted public repository.</p><label for="name">Project name</label><input id="name" required minlength="2" maxlength="80" pattern="[A-Za-z0-9][A-Za-z0-9 _\-]*" placeholder="my-awesome-app"><label for="source">Source</label><select id="source"><option value="demo">Built-in demo (recommended)</option><option value="github">Public GitHub repository</option></select><div id="github-fields" hidden><label for="repo">Repository URL</label><input id="repo" type="url" placeholder="https://github.com/owner/repository"><div class="form-grid"><div><label for="branch">Branch</label><input id="branch" value="main"></div><div><label for="port">Container port</label><input id="port" type="number" min="1" max="65535" value="8080"></div></div><label for="health">HTTP health path</label><input id="health" value="/"><div class="warning">Trusted repositories only. Docker builds execute repository instructions on your Docker host.</div></div><div id="project-error" class="error" role="alert"></div><button class="button primary full" id="create-project">Create project</button></form></dialog>
+</body></html>
