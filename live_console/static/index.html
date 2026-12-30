@@ -1,47 +1,42 @@
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>MiniCloud v0.2 | Real deployments</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/live/live.css"><script src="/live/live.js" defer></script></head>
-<body>
+<body class="live-console">
 <div class="shell">
   <aside class="sidebar">
-    <a class="brand" href="/live/"><span class="logo">☁</span><span>mini<span class="accent">cloud</span><small>DEPLOYMENT PLATFORM</small></span></a>
-    <div class="nav-label">WORKSPACE</div>
+    <a class="brand" href="/live/"><span class="logo">☁</span><span>mini<span class="accent">cloud</span></span></a>
     <button class="nav active" id="home">▦ Real deployments</button>
-    <a class="nav" href="/">◇ Interactive demo</a>
-    <div class="nav-label">RESOURCES</div>
-    <a class="nav" href="https://github.com/gupta-shivam-rajkumar-2710/MiniCloud" target="_blank" rel="noopener noreferrer">⌘ Source code ↗</a>
+    <a class="nav" href="/">◇ Demo</a>
+    <a class="nav" href="https://github.com/gupta-shivam-rajkumar-2710/MiniCloud" target="_blank" rel="noopener noreferrer">⌘ GitHub ↗</a>
     <a class="nav" href="https://railway.com/dashboard" target="_blank" rel="noopener noreferrer">Railway dashboard ↗</a>
-    <div class="side-bottom"><div class="local-label"><span class="dot"></span> LIVE EDITION</div><p>Deploy in your own Railway project.</p><button class="nav" id="disconnect" hidden>Disconnect project</button></div>
+    <div class="side-bottom"><div class="local-label"><span class="dot"></span> LIVE EDITION</div><button class="nav" id="disconnect" hidden>Disconnect project</button></div>
   </aside>
   <main>
     <header class="topbar"><div class="crumb">Workspace <span>/</span> <b id="breadcrumb">Connect project</b></div><div class="top-right"><span class="connection" id="connection"><span class="dot"></span> Not connected</span><button class="button primary" id="new-service" hidden>＋ New service</button></div></header>
     <div id="alert" class="notice" role="status" aria-live="polite" hidden></div>
     <section class="content" id="connect-view">
-      <div class="intro"><div><div class="eyebrow"><span class="dot"></span> RAILWAY API INTEGRATION</div><h1>Deploy real projects.<br><span class="muted-heading">Own your infrastructure.</span></h1><p>Build and host your GitHub applications in your own Railway account.</p></div><div class="version">LIVE EDITION <b>v0.2</b></div></div>
+      <div class="intro"><div><h1>Deploy from GitHub</h1><p>Use your own Railway project and credits.</p></div><div class="version">v0.2</div></div>
       <div class="connect-grid">
         <div class="panel connect-panel">
-          <h2>Connect a Railway project</h2><p>Use a project token from a dedicated, single-environment Railway project. A new service is created only when you choose to deploy.</p>
-          <form id="connect-form"><label for="project-token">Railway project token</label><input id="project-token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste project token" required minlength="16" maxlength="512"><div class="security-note">The token is held only in this tab's memory and forwarded by the MiniCloud gateway to Railway over HTTPS. It is not saved to disk or browser storage. Use a project token, never a personal account token.</div><button class="button primary full" id="connect-btn">Connect project</button></form>
+          <h2>Connect project</h2><p>Use a dedicated Railway project with one environment.</p>
+          <form id="connect-form"><label for="project-token">Railway project token</label><input id="project-token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste project token" required minlength="16" maxlength="512"><div class="security-note">Use a project token, not an account token. It stays in this tab and is forwarded to Railway over HTTPS, without persistent storage.</div><button class="button primary full" id="connect-btn">Connect project</button></form>
         </div>
-        <div class="panel connect-panel"><h2>Get your project token</h2><ol class="setup-steps"><li>Open your own <a href="https://railway.com/dashboard" target="_blank" rel="noopener noreferrer">Railway dashboard</a> and create an empty project with one environment.</li><li>Link your GitHub account to Railway and grant Railway access to the repository you want to deploy.</li><li>In the project, open <b>Settings → Tokens</b> and create a token for the production environment.</li><li>Paste that token here, then choose your repository.</li></ol><div class="warning">Railway charges or free-credit limits apply to your own account. MiniCloud does not upgrade plans or use the host's Railway credentials. Do not deploy if you cannot accept your account's usage policy.</div></div>
+        <div class="panel connect-panel"><h2>Get a token</h2><ol class="setup-steps"><li>Create an empty project in your <a href="https://railway.com/dashboard" target="_blank" rel="noopener noreferrer">Railway dashboard</a>.</li><li>Connect GitHub and grant repository access.</li><li>Open <b>Settings → Tokens</b> and create a production token.</li><li>Paste the token and connect.</li></ol><div class="warning">Usage and any charges belong to your Railway account. MiniCloud never upgrades your plan.</div></div>
       </div>
-      <div class="workflow"><div><h3>Just exploring?</h3><p>Try the original no-sign-in simulation before connecting a real project.</p></div><a class="button secondary" href="/">Open interactive demo</a></div>
     </section>
     <section class="content" id="workspace-view" hidden>
-      <div class="detail-title"><div><div class="eyebrow">CONNECTED RAILWAY PROJECT</div><h1 id="project-title"></h1><p id="project-meta"></p></div><button class="button secondary" id="refresh-project">↻ Refresh</button></div>
-      <div class="active-card"><div><div class="eyebrow">YOUR ACCOUNT</div><h2>Real infrastructure</h2><p>Services and usage belong to your Railway project. No shared hosting credentials.</p></div><a class="button secondary" id="railway-project" target="_blank" rel="noopener noreferrer">Railway settings ↗</a></div>
-      <div class="section-heading"><div><h2>Services</h2><p>Select a service to view actual releases, logs and domains.</p></div></div><div class="project-grid" id="services"></div>
+      <div class="detail-title"><div><h1 id="project-title"></h1><p id="project-meta"></p></div><div class="action-group"><a class="button secondary" id="railway-project" target="_blank" rel="noopener noreferrer">Railway ↗</a><button class="button secondary" id="refresh-project">↻ Refresh</button></div></div>
+      <div class="section-heading"><h2>Services</h2></div><div class="project-grid" id="services"></div>
     </section>
     <section class="content" id="service-view" hidden>
       <button class="link-button" id="back">← All services</button>
-      <div class="detail-title"><div><div class="eyebrow">RAILWAY SERVICE</div><h1 id="service-title"></h1><p id="service-meta"></p></div><div class="action-group"><button class="button secondary" id="refresh-service">↻ Refresh</button><button class="button primary" id="redeploy">↗ Redeploy current commit</button></div></div>
-      <div class="active-card"><div><div class="eyebrow">PUBLIC DOMAIN</div><h2 id="domain-title">No domain yet</h2><p id="domain-meta">Generate a Railway URL to expose your HTTP service.</p></div><div class="action-group"><a id="open-domain" class="button secondary" hidden target="_blank" rel="noopener noreferrer">Open app ↗</a><button id="create-domain" class="button primary">Generate domain</button></div></div>
-      <div class="detail-grid"><div class="panel"><div class="panel-head"><h2>Deployment history</h2><small>Latest 15</small></div><div id="releases"></div></div><div class="panel console"><div class="panel-head"><h2>Deployment logs</h2><div class="tabs"><button id="build-logs">Build</button><button class="selected" id="runtime-logs">Runtime</button></div></div><div class="console-caption" id="log-title">Select a deployment</div><pre id="logs">Logs will appear here.</pre></div></div>
-      <div class="security-note">Provider status and logs are reported by Railway. Refresh manually to avoid unnecessary API traffic. Logs may contain secrets printed by your application; keep them private.</div>
+      <div class="detail-title"><div><h1 id="service-title"></h1><p id="service-meta"></p></div><div class="action-group"><button class="button secondary" id="refresh-service">↻ Refresh</button><button class="button primary" id="redeploy">↗ Redeploy</button></div></div>
+      <div class="active-card"><div><div class="eyebrow">PUBLIC URL</div><h2 id="domain-title">No domain yet</h2><p id="domain-meta">No public URL configured.</p></div><div class="action-group"><a id="open-domain" class="button secondary" hidden target="_blank" rel="noopener noreferrer">Open app ↗</a><button id="create-domain" class="button primary">Generate domain</button></div></div>
+      <div class="detail-grid"><div class="panel"><div class="panel-head"><h2>Deployments</h2><small>Latest 15</small></div><div id="releases"></div></div><div class="panel console"><div class="panel-head"><h2>Logs</h2><div class="tabs"><button id="build-logs">Build</button><button class="selected" id="runtime-logs">Runtime</button></div></div><div class="console-caption" id="log-title">Select a deployment</div><pre id="logs">No logs yet.</pre></div></div>
+      <div class="security-note">Refresh for the latest Railway status. Logs may contain secrets; keep them private.</div>
     </section>
-    <footer><span>MiniCloud v0.2 · Bring-your-own Railway project</span><span>Real API integration / No host credentials</span></footer>
   </main>
 </div>
-<dialog id="create-dialog"><form id="create-form"><div class="dialog-top"><h2>Deploy a GitHub repository</h2><button class="close" type="button" id="cancel-create" aria-label="Close">×</button></div><p>Railway builds the repository using its default branch and configured build settings.</p><label for="service-name">Service name</label><input id="service-name" placeholder="my-api" required maxlength="64" pattern="[A-Za-z0-9][A-Za-z0-9 _\-]*"><label for="repo">GitHub repository</label><input id="repo" placeholder="https://github.com/owner/repository" required maxlength="250"><div class="warning">This creates a real service in your connected project and can consume your free credits or incur charges on your Railway account.</div><label class="check"><input id="ack" type="checkbox" required> I authorize the deployment in my own Railway project and understand its usage limits.</label><button class="button primary full" id="submit-create">Deploy repository</button></form></dialog>
-<dialog id="domain-dialog"><form id="domain-form"><div class="dialog-top"><h2>Generate public URL</h2><button type="button" class="close" id="cancel-domain" aria-label="Close">×</button></div><p>Railway can detect the listening port or you can provide a target port.</p><label for="port">Target port (optional)</label><input id="port" type="number" min="1" max="65535" placeholder="Auto-detect"><div class="warning">This exposes your app publicly. Do not expose internal or sensitive services.</div><button class="button primary full" id="submit-domain">Generate Railway URL</button></form></dialog>
+<dialog id="create-dialog"><form id="create-form"><div class="dialog-top"><h2>Deploy repository</h2><button class="close" type="button" id="cancel-create" aria-label="Close">×</button></div><p>Uses the repository’s default branch.</p><label for="service-name">Service name</label><input id="service-name" placeholder="my-api" required maxlength="64" pattern="[A-Za-z0-9][A-Za-z0-9 _\-]*"><label for="repo">GitHub repository</label><input id="repo" placeholder="https://github.com/owner/repository" required maxlength="250"><div class="warning">Deployment uses your Railway credits and may incur charges.</div><label class="check"><input id="ack" type="checkbox" required> I authorize deployment on my account.</label><button class="button primary full" id="submit-create">Deploy repository</button></form></dialog>
+<dialog id="domain-dialog"><form id="domain-form"><div class="dialog-top"><h2>Generate public URL</h2><button type="button" class="close" id="cancel-domain" aria-label="Close">×</button></div><p>Leave the port blank for auto-detection.</p><label for="port">Target port (optional)</label><input id="port" type="number" min="1" max="65535" placeholder="Auto-detect"><div class="warning">Your app will be public. Do not expose sensitive services.</div><button class="button primary full" id="submit-domain">Generate Railway URL</button></form></dialog>
 </body></html>
