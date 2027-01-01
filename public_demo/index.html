@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="dark light"><title>MiniCloud | Deployment console</title>
-  <link rel="stylesheet" href="/style.css"><script src="/engine.js" defer></script><link rel="stylesheet" href="/ux.css"><script src="/ux.js" defer></script><link rel="stylesheet" href="/nebula.css?v=nebula-1"><script src="/nebula.js?v=nebula-1" defer></script><script src="/app.js?v=nebula-1" defer></script>
+  <link rel="stylesheet" href="/style.css"><script src="/engine.js" defer></script><link rel="stylesheet" href="/ux.css"><script src="/ux.js" defer></script><link rel="stylesheet" href="/nebula.css?v=nebula-1"><link rel="stylesheet" href="/releases.css"><script src="/releases.js" defer></script><script src="/nebula.js?v=nebula-1" defer></script><script src="/app.js?v=reports-1" defer></script>
 </head>
 <body class="public-demo">
   <div class="shell">
@@ -28,7 +28,13 @@
       <section class="content" id="detail-view" hidden>
         <button id="back" class="link-button">← All projects</button><div class="detail-title"><div><h1 id="detail-name"></h1><p id="detail-source"></p></div><div class="demo-actions"><button class="button secondary" id="fail-deploy">Simulate failure</button> <button class="button primary" id="deploy">↗ Deploy</button></div></div>
         <div class="active-card"><div><div class="eyebrow">ACTIVE RELEASE</div><h2 id="active-title">Not deployed</h2><p id="active-info">No active release.</p></div><a id="open-app" class="button secondary" target="_blank" rel="noopener noreferrer" hidden>Preview ↗</a></div>
-        <div class="pipeline" id="release-pipeline" data-state="idle"><div class="pipeline-header"><h2>Release pipeline</h2><span class="pipeline-state">NO RELEASE</span></div><div class="pipeline-track"></div></div><div class="detail-grid"><div class="panel"><div class="panel-head"><h2>Release history</h2><small>Last 100</small></div><div id="releases"></div></div><div class="panel console"><div class="panel-head"><h2>Release logs</h2><div class="tabs"><button id="build-tab" class="selected">Build</button><button id="runtime-tab">Runtime</button></div></div><div class="console-caption" id="log-title">Select a release</div><div class="log-tools"><label class="search-field"><input id="log-search" type="search" aria-label="Filter logs" placeholder="Filter logs…"></label><button id="log-copy" class="button secondary" type="button">Copy</button></div><pre id="logs">Build output will appear here.</pre></div></div>
+        <div class="pipeline" id="release-pipeline" data-state="idle"><div class="pipeline-header"><h2>Release pipeline</h2><span class="pipeline-state">NO RELEASE</span></div><div class="pipeline-track"></div></div><section id="release-insights" class="panel" hidden>
+        <header><div><h2>Release summary</h2><small class="release-counts"></small></div>
+        <button type="button" class="button secondary" disabled title="Download the displayed release history without logs or credentials">Download JSON ↓</button></header>
+        <details><summary>Compare releases</summary>
+        <select aria-label="Comparison release"></select>
+        <table aria-label="Selected release compared with baseline"></table></details>
+      </section><div class="detail-grid"><div class="panel"><div class="panel-head"><h2>Release history</h2><small>Last 100</small></div><div id="releases"></div></div><div class="panel console"><div class="panel-head"><h2>Release logs</h2><div class="tabs"><button id="build-tab" class="selected">Build</button><button id="runtime-tab">Runtime</button></div></div><div class="console-caption" id="log-title">Select a release</div><div class="log-tools"><label class="search-field"><input id="log-search" type="search" aria-label="Filter logs" placeholder="Filter logs…"></label><button id="log-copy" class="button secondary" type="button">Copy</button></div><pre id="logs">Build output will appear here.</pre></div></div>
       </section>
     </main>
   </div>

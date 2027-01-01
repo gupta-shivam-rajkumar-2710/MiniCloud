@@ -23,7 +23,7 @@ async function run(fn,button){
   const gen=generation;busy=true;if(button)button.disabled=true;
   try{clearNotice();await fn();}catch(e){if(gen===generation)notice(e.message,true);}finally{busy=false;if(button)button.disabled=false;}
 }
-function disconnect(){
+function disconnect(){ReleaseInsights.clear();
   generation++;token='';MiniTopology.clear();workspace=null;service=null;detail=null;selected=null;
   $('project-token').value='';$('services').replaceChildren();$('releases').replaceChildren();MiniUX.resetLogs();MiniUX.setLogs('');$('service-search').value='';$('project-title').textContent='';$('project-meta').textContent='';$('service-title').textContent='';$('service-meta').textContent='';$('domain-title').textContent='';$('domain-meta').textContent='';$('open-domain').removeAttribute('href');$('railway-project').removeAttribute('href');
   for(const id of ['create-dialog','domain-dialog'])if($(id).open)$(id).close();
@@ -48,7 +48,7 @@ function renderDetail(){
   show('open-domain',!!domain);show('create-domain',!domain);$('redeploy').disabled=!instance.latestDeployment||pending.has(instance.latestDeployment.status);
   const root=$('releases');root.replaceChildren();
   if(!deployments.length)root.append(el('div','release-empty','No deployments yet. Refresh to check.'));
-  if(!deployments.some(d=>d.id===selected))selected=deployments[0]?.id||null;MiniUX.pipeline($('release-pipeline'),deployments.find(d=>d.id===selected)?.status,'live');
+  if(!deployments.some(d=>d.id===selected))selected=deployments[0]?.id||null;ReleaseInsights.update(service.id,service.name,deployments,selected);MiniUX.pipeline($('release-pipeline'),deployments.find(d=>d.id===selected)?.status,'live');
   for(const r of deployments){const row=el('div','release'+(r.id===selected?' selected':''));const b=el('button','release-main');b.append(el('b','',r.id.slice(0,8)+(r.id===instance.latestDeployment?.id?' · Latest':'')),status(r.status),el('small','',date(r.createdAt)));b.onclick=()=>run(async()=>{selected=r.id;renderDetail();await loadLogs();},b);row.append(b);
     if(r.id!==instance.latestDeployment?.id&&['SUCCESS','REMOVED'].includes(r.status)){const rb=el('button','button secondary rollback','Rollback');rb.onclick=()=>{if(confirm('Roll back to this deployment in your Railway project? This can consume your credits.'))run(async()=>{await api('rollback',{service_id:service.id,deployment_id:r.id,confirmed:true});notice('Rollback requested. Refresh for status.');await refreshDetail();},rb);};row.append(rb);}root.append(row);}
   view('service-view');

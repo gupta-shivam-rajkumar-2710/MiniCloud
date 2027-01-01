@@ -1,0 +1,12 @@
+#release-insights{margin-bottom:16px;padding:14px 18px}
+#release-insights header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+#release-insights h2{font-size:15px;margin:0}
+#release-insights small{color:var(--muted);font-size:12px}
+#release-insights button{font-size:12px}
+#release-insights details{border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
+#release-insights summary{cursor:pointer;color:var(--mint);font-weight:600;font-size:13px}
+#release-insights select{display:block;margin:12px 0;padding:9px;max-width:100%;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font-size:12px}
+#release-insights table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:12px;text-align:left}
+#release-insights th,#release-insights td{padding:8px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+#release-insights th:first-child{width:22%;color:var(--muted)}
+#release-insights .changed td{background:var(--surface2)}

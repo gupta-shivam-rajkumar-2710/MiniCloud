@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><title>MiniCloud v0.2 | Real deployments</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/live/live.css"><link rel="stylesheet" href="/ux.css"><script src="/ux.js" defer></script><link rel="stylesheet" href="/nebula.css?v=nebula-1"><script src="/nebula.js?v=nebula-1" defer></script><script src="/live/live.js?v=nebula-1" defer></script></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><title>MiniCloud v0.2 | Real deployments</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/live/live.css"><link rel="stylesheet" href="/ux.css"><script src="/ux.js" defer></script><link rel="stylesheet" href="/nebula.css?v=nebula-1"><link rel="stylesheet" href="/releases.css"><script src="/releases.js" defer></script><script src="/nebula.js?v=nebula-1" defer></script><script src="/live/live.js?v=reports-1" defer></script></head>
 <body class="live-console">
 <div class="shell">
   <aside class="sidebar">
@@ -35,7 +35,13 @@
       <button class="link-button" id="back">← All services</button>
       <div class="detail-title"><div><h1 id="service-title"></h1><p id="service-meta"></p></div><div class="action-group"><button class="button secondary" id="refresh-service">↻ Refresh</button><button class="button primary" id="redeploy">↗ Redeploy</button></div></div>
       <div class="active-card"><div><div class="eyebrow">PUBLIC URL</div><h2 id="domain-title">No domain yet</h2><p id="domain-meta">No public URL configured.</p></div><div class="action-group"><a id="open-domain" class="button secondary" hidden target="_blank" rel="noopener noreferrer">Open app ↗</a><button id="create-domain" class="button primary">Generate domain</button></div></div>
-      <div class="pipeline" id="release-pipeline" data-state="idle"><div class="pipeline-header"><h2>Release pipeline</h2><span class="pipeline-state">NO RELEASE</span></div><div class="pipeline-track"></div></div><div class="detail-grid"><div class="panel"><div class="panel-head"><h2>Deployments</h2><small>Latest 15</small></div><div id="releases"></div></div><div class="panel console"><div class="panel-head"><h2>Logs</h2><div class="tabs"><button id="build-logs">Build</button><button class="selected" id="runtime-logs">Runtime</button></div></div><div class="console-caption" id="log-title">Select a deployment</div><div class="log-tools"><label class="search-field"><input id="log-search" type="search" aria-label="Filter logs" placeholder="Filter logs…"></label><button id="log-copy" class="button secondary" type="button">Copy</button></div><pre id="logs">No logs yet.</pre></div></div>
+      <div class="pipeline" id="release-pipeline" data-state="idle"><div class="pipeline-header"><h2>Release pipeline</h2><span class="pipeline-state">NO RELEASE</span></div><div class="pipeline-track"></div></div><section id="release-insights" class="panel" hidden>
+        <header><div><h2>Release summary</h2><small class="release-counts"></small></div>
+        <button type="button" class="button secondary" disabled title="Download the displayed release history without logs or credentials">Download JSON ↓</button></header>
+        <details><summary>Compare releases</summary>
+        <select aria-label="Comparison release"></select>
+        <table aria-label="Selected release compared with baseline"></table></details>
+      </section><div class="detail-grid"><div class="panel"><div class="panel-head"><h2>Deployments</h2><small>Latest 15</small></div><div id="releases"></div></div><div class="panel console"><div class="panel-head"><h2>Logs</h2><div class="tabs"><button id="build-logs">Build</button><button class="selected" id="runtime-logs">Runtime</button></div></div><div class="console-caption" id="log-title">Select a deployment</div><div class="log-tools"><label class="search-field"><input id="log-search" type="search" aria-label="Filter logs" placeholder="Filter logs…"></label><button id="log-copy" class="button secondary" type="button">Copy</button></div><pre id="logs">No logs yet.</pre></div></div>
       <div class="security-note">Refresh for the latest Railway status. Logs may contain secrets; keep them private.</div>
     </section>
   </main>
